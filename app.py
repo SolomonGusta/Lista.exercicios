@@ -1,23 +1,68 @@
+
 import pandas as pd
 
-# Lê o arquivo diretamente da mesma pasta onde está o app.py
-# Se o arquivo estiver em outra pasta, ajuste o caminho (ex: "dados_ficticios.csv/dados_ficticios.csv")
+# Lê o arquivo CSV
 df = pd.read_csv(r"dados.csv\dados_ficticios.csv", index_col=0)
 
-# DataFrames filtrados
+# Função para identificar gênero pelo nome
+def identificar_genero(nome):
+    nome = nome.strip().split()[0].lower()
+
+    nomes_femininos = [
+        "ana", "maria", "beatriz", "julia", "juliana",
+        "fernanda", "carolina", "patricia", "camila",
+        "amanda", "mariana", "gabriela", "leticia"
+    ]
+
+    nomes_masculinos = [
+        "joao", "pedro", "carlos", "gustavo", "lucas",
+        "gabriel", "rafael", "marcos", "paulo",
+        "felipe", "bruno", "andre", "ricardo"
+    ]
+
+    if nome in nomes_femininos:
+        return "👩"
+    elif nome in nomes_masculinos:
+        return "👨"
+    else:
+        return "👤"
+
+# Criando os DataFrames filtrados
 df_maior_40 = df[df["idade"] > 40]
 df_renda_5k = df[df["renda"] > 5000]
 df_renda_15k = df[df["renda"] > 15000]
-df_todos_criterios = df[(df["idade"] > 40) & (df["renda"] > 15000)]
 
-print("=== DATAFRAME: IDADE > 40 ===")
-print(df_maior_40)
+df_todos_criterios = df[
+    (df["idade"] > 40) & (df["renda"] > 15000)
+]
 
-print("\n=== DATAFRAME: RENDA > 5.000 ===")
-print(df_renda_5k)
+# Função para exibir os dados com emojis
+def exibir_dados(tabela):
 
-print("\n=== DATAFRAME: RENDA > 15.000 ===")
-print(df_renda_15k)
+    for _, pessoa in tabela.iterrows():
 
-print("\n=== DATAFRAME: TODOS OS CRITÉRIOS (IDADE > 40 E RENDA > 15.000) ===")
-print(df_todos_criterios)
+        genero = identificar_genero(pessoa["nome"])
+
+        print("\n" + "=" * 45)
+
+        print(f"{genero} Nome: {pessoa['nome']}")
+        print(f"🎂 Idade: {pessoa['idade']} anos")
+        print(f"📍 Endereço: {pessoa['endereco']}")
+        print(f"📧 E-mail: {pessoa['email']}")
+        print(f"💰 Renda: R$ {pessoa['renda']:,.2f}")
+
+    print("\nQuantidade de pessoas:", len(tabela))
+
+
+# Exibindo os resultados
+print("\n👥 === DATAFRAME: IDADE MAIOR QUE 40 ===")
+exibir_dados(df_maior_40)
+
+print("\n💰 === DATAFRAME: RENDA MAIOR QUE R$ 5.000 ===")
+exibir_dados(df_renda_5k)
+
+print("\n💰 === DATAFRAME: RENDA MAIOR QUE R$ 15.000 ===")
+exibir_dados(df_renda_15k)
+
+print("\n🔎 === IDADE MAIOR QUE 40 E RENDA MAIOR QUE R$ 15.000 ===")
+exibir_dados(df_todos_criterios)
